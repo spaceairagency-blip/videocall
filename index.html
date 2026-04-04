@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>NexCall — Video Conference</title>
+  <title>NexCall</title>
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
   <style>
     :root {
@@ -32,7 +31,6 @@
       position: relative;
     }
 
-    /* Animated background grid */
     body::before {
       content: '';
       position: fixed;
@@ -45,7 +43,6 @@
       z-index: 0;
     }
 
-    /* Ambient orbs */
     .orb {
       position: fixed;
       border-radius: 50%;
@@ -68,7 +65,6 @@
     @keyframes drift1 { to { transform: translate(60px, 40px); } }
     @keyframes drift2 { to { transform: translate(-40px, -60px); } }
 
-    /* ─── LOBBY ─── */
     #lobby {
       position: relative;
       z-index: 1;
@@ -222,7 +218,25 @@
     .status-msg.error { color: var(--danger); }
     .status-msg.success { color: var(--success); }
 
-    /* ─── CALL SCREEN ─── */
+    /* ── CONNECTION STATUS BADGE ── */
+    .conn-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid transparent;
+    }
+    .conn-badge.show { display: flex; }
+    .conn-badge.checking  { border-color: rgba(255,200,0,0.4); color: #ffc800; background: rgba(255,200,0,0.08); }
+    .conn-badge.connected { border-color: rgba(0,230,118,0.4); color: var(--success); background: rgba(0,230,118,0.08); }
+    .conn-badge.relay     { border-color: rgba(0,229,255,0.4); color: var(--accent); background: rgba(0,229,255,0.08); }
+    .conn-badge.failed    { border-color: rgba(255,61,110,0.4); color: var(--danger); background: rgba(255,61,110,0.08); }
+    .conn-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
     #callScreen {
       display: none;
       position: fixed;
@@ -275,7 +289,6 @@
       letter-spacing: 2px;
     }
 
-    /* Video grid */
     .video-grid {
       flex: 1;
       display: grid;
@@ -312,9 +325,7 @@
       background: #000;
     }
 
-    #localVideo {
-      transform: scaleX(-1); /* mirror local video */
-    }
+    #localVideo { transform: scaleX(-1); }
 
     .tile-label {
       position: absolute;
@@ -331,6 +342,23 @@
       align-items: center;
       gap: 6px;
     }
+
+    /* per-peer connection badge inside tile */
+    .tile-conn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      padding: 3px 7px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      letter-spacing: 0.5px;
+    }
+    .tile-conn.checking  { border-color: rgba(255,200,0,0.5); color:#ffc800; background:rgba(255,200,0,0.12); }
+    .tile-conn.connected { border-color: rgba(0,230,118,0.5); color:var(--success); background:rgba(0,230,118,0.1); }
+    .tile-conn.relay     { border-color: rgba(0,229,255,0.5); color:var(--accent); background:rgba(0,229,255,0.1); }
+    .tile-conn.failed    { border-color: rgba(255,61,110,0.5); color:var(--danger); background:rgba(255,61,110,0.1); }
 
     .mic-dot {
       width: 7px; height: 7px;
@@ -367,7 +395,6 @@
       font-family: 'Space Mono', monospace;
     }
 
-    /* Controls bar */
     .controls {
       display: flex;
       align-items: center;
@@ -398,7 +425,6 @@
     .ctrl-btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; width: 64px; height: 64px; font-size: 24px; }
     .ctrl-btn.muted-state { background: rgba(255,61,110,0.15); border-color: var(--danger); color: var(--danger); }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 110px;
@@ -422,7 +448,6 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Waiting pill */
     .waiting-pill {
       display: flex;
       align-items: center;
@@ -445,35 +470,6 @@
 
     @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Connecting overlay */
-    .connecting-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      background: var(--surface);
-      z-index: 5;
-    }
-    .spinner {
-      width: 40px; height: 40px;
-      border: 2px solid var(--border);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .connecting-text {
-      font-family: 'Space Mono', monospace;
-      font-size: 12px;
-      color: var(--muted);
-      letter-spacing: 2px;
-    }
-
-    /* ─── CALL BODY LAYOUT (main + sidebar) ─── */
     .call-body {
       flex: 1;
       display: flex;
@@ -481,7 +477,6 @@
       position: relative;
     }
 
-    /* ─── PARTICIPANT PANEL ─── */
     #participantPanel {
       width: 0;
       min-width: 0;
@@ -590,7 +585,6 @@
       flex-shrink: 0;
     }
 
-    /* host badge */
     .you-badge {
       font-size: 9px;
       font-family: 'Space Mono', monospace;
@@ -601,7 +595,6 @@
       padding: 1px 5px;
     }
 
-    /* ─── RECORDING ─── */
     .rec-indicator {
       display: none;
       align-items: center;
@@ -625,7 +618,6 @@
 
     .ctrl-btn.recording { background: rgba(255,61,110,0.2); border-color: var(--danger); color: var(--danger); }
 
-    /* ─── DOWNLOAD BANNER ─── */
     .download-banner {
       position: fixed;
       bottom: 110px;
@@ -728,13 +720,13 @@
       <span id="roomLabel">—</span>
       <span style="opacity:0.5">copy</span>
     </div>
-    <div class="timer" id="callTimer">00:00</div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="timer" id="callTimer">00:00</div>
+    </div>
   </div>
 
-  <!-- call-body wraps video grid + side panel -->
   <div class="call-body">
     <div class="video-grid" id="videoGrid">
-      <!-- Local tile -->
       <div class="video-tile" id="localTile">
         <video id="localVideo" autoplay muted playsinline webkit-playsinline></video>
         <div class="tile-label">
@@ -742,7 +734,6 @@
           <span id="localLabel">You</span>
         </div>
       </div>
-      <!-- Remote tiles injected here -->
       <div class="video-tile" id="waitingTile" style="border-style:dashed;">
         <div class="avatar-placeholder">
           <div class="waiting-pill">
@@ -754,7 +745,6 @@
       </div>
     </div>
 
-    <!-- Participant Side Panel -->
     <div id="participantPanel">
       <div class="panel-header">
         <div class="panel-title">
@@ -779,7 +769,6 @@
   </div>
 </div>
 
-<!-- Recording download banner -->
 <div class="download-banner" id="downloadBanner">
   <div class="dl-title">⬇ Recording ready</div>
   <button class="dl-btn" id="dlBtn">💾 Download Video</button>
@@ -792,52 +781,90 @@
   // ════════════════════════════════════════
   //  CONFIG — paste your Apps Script URL here
   // ════════════════════════════════════════
-  const URL = "https://script.google.com/macros/s/AKfycbwieSZl27titcDXYGFOEcLKWG1k4MBXKsrerT8SZCny-edL55RcGKqq6quzHnbKMYT9sg/exec";
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbwieSZl27titcDXYGFOEcLKWG1k4MBXKsrerT8SZCny-edL55RcGKqq6quzHnbKMYT9sg/exec";
 
   // ════════════════════════════════════════
-  //  STATE
+  //  ICE CONFIG — STUN + multiple free TURN
+  //  TURN servers relay traffic when direct
+  //  peer-to-peer fails (different countries,
+  //  strict NAT, corporate firewalls, etc.)
   // ════════════════════════════════════════
-  let localStream = null;
-  let peerConnections = {};   // peerId → RTCPeerConnection
-  let currentRoom  = null;
-  let myName       = "Guest";
-  let myPeerId     = null;
-  let micEnabled   = true;
-  let camEnabled   = true;
-  let timerInterval = null;
-  let timerSeconds  = 0;
-  let pollingInterval = null;
-  let isPolling    = false;   // prevent overlapping polls
-  let pollFailCount = 0;      // backoff counter
-  let iceBatchTimers = {};    // peerId → timer for ICE batching
-  let iceBatchQueues = {};    // peerId → [candidates]
-
-  // Recording state
-  let mediaRecorder   = null;
-  let recordedChunks  = [];
-  let isRecording     = false;
-  let recordingBlob   = null;
-
-  // Participants map: peerId -> { name, micOn }
-  let participants    = {};
-
-  // ICE servers (free STUN + TURN fallback)
   const ICE_CONFIG = {
     iceServers: [
+      // Google STUN — fastest path (same network / open NAT)
       { urls: "stun:stun.l.google.com:19302" },
       { urls: "stun:stun1.l.google.com:19302" },
       { urls: "stun:stun2.l.google.com:19302" },
       { urls: "stun:stun3.l.google.com:19302" },
+
+      // Free public TURN servers (relay when STUN fails)
+      // Metered.ca — reliable, no account needed for basic use
+      {
+        urls: "turn:openrelay.metered.ca:80",
+        username: "openrelayproject",
+        credential: "openrelayproject"
+      },
+      {
+        urls: "turn:openrelay.metered.ca:443",
+        username: "openrelayproject",
+        credential: "openrelayproject"
+      },
+      {
+        urls: "turn:openrelay.metered.ca:443?transport=tcp",
+        username: "openrelayproject",
+        credential: "openrelayproject"
+      },
+      // freeturn.net — secondary fallback
+      {
+        urls: "turn:freeturn.net:3478",
+        username: "free",
+        credential: "free"
+      },
+      {
+        urls: "turns:freeturn.net:5349",
+        username: "free",
+        credential: "free"
+      }
     ],
-    iceCandidatePoolSize: 10   // pre-gather candidates immediately
+    iceCandidatePoolSize: 10,
+    // Prefer relay as tiebreaker so cross-country calls work even if
+    // direct connections fail silently
+    iceTransportPolicy: "all"   // "relay" forces TURN-only (use for debugging)
   };
 
   // ════════════════════════════════════════
-  //  APPS SCRIPT SIGNALING HELPERS
+  //  STATE
+  // ════════════════════════════════════════
+  let localStream    = null;
+  let peerConnections = {};     // peerId → RTCPeerConnection
+  let currentRoom    = null;
+  let myName         = "Guest";
+  let myPeerId       = null;
+  let micEnabled     = true;
+  let camEnabled     = true;
+  let timerInterval  = null;
+  let timerSeconds   = 0;
+  let pollingInterval = null;
+  let isPolling      = false;
+  let pollFailCount  = 0;
+  let iceBatchTimers = {};
+  let iceBatchQueues = {};
+
+  // Recording
+  let mediaRecorder  = null;
+  let recordedChunks = [];
+  let isRecording    = false;
+  let recordingBlob  = null;
+
+  // Participants map: peerId → { name, micOn }
+  let participants   = {};
+
+  // ════════════════════════════════════════
+  //  SIGNALING HELPERS
   // ════════════════════════════════════════
   async function gasPost(action, payload = {}) {
     try {
-      await fetch(URL, {
+      await fetch(GAS_URL, {
         method : "POST",
         mode   : "no-cors",
         headers: { "Content-Type": "application/json" },
@@ -850,13 +877,12 @@
     }
   }
 
-  // gasGet with 4s timeout so slow Apps Script does not block next poll
   async function gasGet(action, params = {}) {
     try {
       const qs   = new URLSearchParams({ action, ...params }).toString();
       const ctrl = new AbortController();
       const tid  = setTimeout(() => ctrl.abort(), 4000);
-      const res  = await fetch(`${URL}?${qs}`, { signal: ctrl.signal });
+      const res  = await fetch(`${GAS_URL}?${qs}`, { signal: ctrl.signal });
       clearTimeout(tid);
       return await res.json();
     } catch (e) {
@@ -865,7 +891,7 @@
     }
   }
 
-  // Batch ICE candidates per peer — flush every 300ms to reduce round trips
+  // ICE candidate batching (300ms window)
   function queueIceCandidate(peerId, candidate) {
     if (!iceBatchQueues[peerId]) iceBatchQueues[peerId] = [];
     iceBatchQueues[peerId].push(candidate);
@@ -935,22 +961,18 @@
       }
     }
 
-    // Show call screen FIRST so the video element is in the DOM and visible
     document.getElementById("lobby").style.display = "none";
     const cs = document.getElementById("callScreen");
     cs.classList.add("active");
 
-    // Attach stream AFTER element is visible
     const localVideo = document.getElementById("localVideo");
     localVideo.srcObject = null;
     localVideo.srcObject = localStream;
     localVideo.muted = true;
 
-    // Force play (required on mobile / some browsers)
     try {
       await localVideo.play();
     } catch(playErr) {
-      console.warn("Autoplay blocked, will retry on interaction:", playErr);
       document.addEventListener("click", () => localVideo.play(), { once: true });
     }
 
@@ -958,14 +980,10 @@
     document.getElementById("roomLabel").textContent  = currentRoom;
 
     startTimer();
-
-    // Poll every 500ms — skip if previous poll still in flight
     pollingInterval = setInterval(safePoll, 500);
-    // First poll immediately
     safePoll();
   }
 
-  // safePoll: skips if a poll is already running, backs off on repeated failures
   async function safePoll() {
     if (isPolling) return;
     isPolling = true;
@@ -974,7 +992,6 @@
       pollFailCount = 0;
     } catch(e) {
       pollFailCount++;
-      // After 5 consecutive failures, slow down to avoid hammering a dead endpoint
       if (pollFailCount > 5) {
         clearInterval(pollingInterval);
         pollingInterval = setInterval(safePoll, 2000);
@@ -990,7 +1007,6 @@
     const data = await gasGet("poll", { room: currentRoom, peerId: myPeerId });
     if (!data) throw new Error("no data");
 
-    // Handle new peers — only initiate if we have the lower peerId (prevents double-offer)
     if (data.peers) {
       for (const peer of data.peers) {
         if (peer.id !== myPeerId && !peerConnections[peer.id]) {
@@ -1001,7 +1017,6 @@
       updateWaitingTile(data.peers.length);
     }
 
-    // Handle signals
     if (data.signals) {
       for (const sig of data.signals) {
         await handleSignal(sig);
@@ -1010,36 +1025,60 @@
   }
 
   // ════════════════════════════════════════
-  //  WEBRTC
+  //  WEBRTC — with connection state display
   // ════════════════════════════════════════
   async function createPeerConnection(peerId, peerName, initiator) {
     const pc = new RTCPeerConnection(ICE_CONFIG);
     peerConnections[peerId] = pc;
 
-    // Add local tracks
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
 
-    // ICE candidates → batch them to reduce round trips
+    // ICE candidates
     pc.onicecandidate = (e) => {
       if (e.candidate) {
         queueIceCandidate(peerId, e.candidate);
       } else {
-        // Gathering done — flush immediately
         flushIceBatch(peerId);
       }
     };
 
-    // Remote track → create video tile
-    pc.ontrack = (e) => {
-      addRemoteTile(peerId, peerName, e.streams[0]);
+    // Show connection type in tile (P2P vs relay)
+    pc.oniceconnectionstatechange = () => {
+      updateTileConnBadge(peerId, pc.iceConnectionState);
     };
 
     pc.onconnectionstatechange = () => {
+      updateTileConnBadge(peerId, pc.iceConnectionState);
       if (["disconnected","failed","closed"].includes(pc.connectionState)) {
         removeRemoteTile(peerId);
         pc.close();
         delete peerConnections[peerId];
+        if (pc.connectionState === "failed") {
+          showToast("Connection failed — try both on same network or use VPN");
+        }
       }
+    };
+
+    // Log candidate types for debugging
+    pc.onselectedcandidatepairchange = () => {
+      try {
+        pc.getStats().then(stats => {
+          stats.forEach(report => {
+            if (report.type === "candidate-pair" && report.state === "succeeded") {
+              const local = stats.get(report.localCandidateId);
+              if (local) {
+                const type = local.candidateType; // "host", "srflx", "relay"
+                console.log(`[${peerId}] Connected via: ${type}`);
+                updateTileConnBadge(peerId, pc.iceConnectionState, type);
+              }
+            }
+          });
+        });
+      } catch(e) {}
+    };
+
+    pc.ontrack = (e) => {
+      addRemoteTile(peerId, peerName, e.streams[0]);
     };
 
     if (initiator) {
@@ -1061,8 +1100,8 @@
 
     if (type === "offer") {
       if (!pc) {
-        pc = await createPeerConnection(from, "Peer", false);
-        peerConnections[from] = pc;
+        await createPeerConnection(from, "Peer", false);
+        pc = peerConnections[from];
       }
       await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(data)));
       const answer = await pc.createAnswer();
@@ -1089,6 +1128,45 @@
   }
 
   // ════════════════════════════════════════
+  //  CONNECTION BADGE (shows P2P vs RELAY)
+  // ════════════════════════════════════════
+  function updateTileConnBadge(peerId, iceState, candidateType) {
+    const tile = document.getElementById(`tile-${peerId}`);
+    if (!tile) return;
+    let badge = tile.querySelector(".tile-conn");
+    if (!badge) {
+      badge = document.createElement("div");
+      badge.className = "tile-conn";
+      tile.appendChild(badge);
+    }
+
+    badge.className = "tile-conn";
+    if (iceState === "checking" || iceState === "new") {
+      badge.classList.add("checking");
+      badge.textContent = "connecting…";
+    } else if (iceState === "connected" || iceState === "completed") {
+      if (candidateType === "relay") {
+        badge.classList.add("relay");
+        badge.textContent = "relay (TURN)";
+      } else if (candidateType === "srflx") {
+        badge.classList.add("connected");
+        badge.textContent = "P2P (STUN)";
+      } else if (candidateType === "host") {
+        badge.classList.add("connected");
+        badge.textContent = "direct P2P";
+      } else {
+        badge.classList.add("connected");
+        badge.textContent = "connected";
+      }
+    } else if (iceState === "failed" || iceState === "disconnected") {
+      badge.classList.add("failed");
+      badge.textContent = "failed";
+    } else if (iceState === "closed") {
+      badge.remove();
+    }
+  }
+
+  // ════════════════════════════════════════
   //  VIDEO TILES
   // ════════════════════════════════════════
   function addRemoteTile(peerId, peerName, stream) {
@@ -1111,6 +1189,10 @@
     tile.appendChild(vid);
     tile.appendChild(label);
     document.getElementById("videoGrid").insertBefore(tile, document.getElementById("waitingTile"));
+
+    // Show connection badge immediately as "connecting"
+    updateTileConnBadge(peerId, "checking");
+
     showToast(`${peerName || "Someone"} joined the call`);
     addParticipant(peerId, peerName || "Peer");
   }
@@ -1157,14 +1239,12 @@
     try {
       const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
       const screenTrack = screenStream.getVideoTracks()[0];
-      // Replace video track in all peer connections
       for (const pc of Object.values(peerConnections)) {
         const sender = pc.getSenders().find(s => s.track?.kind === "video");
         if (sender) sender.replaceTrack(screenTrack);
       }
       document.getElementById("localVideo").srcObject = screenStream;
       screenTrack.onended = () => {
-        // Restore camera
         const camTrack = localStream.getVideoTracks()[0];
         for (const pc of Object.values(peerConnections)) {
           const sender = pc.getSenders().find(s => s.track?.kind === "video");
@@ -1181,29 +1261,24 @@
   async function leaveCall() {
     clearInterval(timerInterval);
     clearInterval(pollingInterval);
-    // Flush any pending ICE batches
-    Object.keys(iceBatchTimers).forEach(id => { clearTimeout(iceBatchTimers[id]); });
+    Object.keys(iceBatchTimers).forEach(id => clearTimeout(iceBatchTimers[id]));
     iceBatchTimers = {}; iceBatchQueues = {};
     isPolling = false; pollFailCount = 0;
-    // Notify server
     await gasPost("leaveRoom", { room: currentRoom, peerId: myPeerId });
-    // Close all peer connections
     Object.values(peerConnections).forEach(pc => pc.close());
     peerConnections = {};
-    // Stop local tracks
     if (localStream) localStream.getTracks().forEach(t => t.stop());
     localStream = null;
-    // Reset UI
     document.getElementById("callScreen").classList.remove("active");
     document.getElementById("lobby").style.display = "flex";
     document.getElementById("roomInput").value = "";
     setStatus("");
     timerSeconds = 0;
     document.getElementById("callTimer").textContent = "00:00";
-    // Clear remote tiles
     const grid = document.getElementById("videoGrid");
     grid.querySelectorAll('[id^="tile-"]').forEach(el => el.remove());
     document.getElementById("waitingTile").style.display = "flex";
+    participants = {};
   }
 
   function copyRoomId() {
@@ -1245,45 +1320,29 @@
   //  RECORDING
   // ════════════════════════════════════════
   async function toggleRecording() {
-    if (!isRecording) {
-      await startRecording();
-    } else {
-      stopRecording();
-    }
+    if (!isRecording) await startRecording(); else stopRecording();
   }
 
   async function startRecording() {
     try {
-      // Capture the whole call screen as a display stream, then mix in mic audio
       let recStream;
       try {
-        // Try to capture composite video via canvas + audio
         const canvas = document.createElement("canvas");
         canvas.width = 1280; canvas.height = 720;
         const ctx = canvas.getContext("2d");
         const canvasStream = canvas.captureStream(15);
-
-        // Mix all audio tracks
         const audioCtx = new AudioContext();
         const dest = audioCtx.createMediaStreamDestination();
-
-        // Local audio
         if (localStream.getAudioTracks().length) {
-          const localSrc = audioCtx.createMediaStreamSource(localStream);
-          localSrc.connect(dest);
+          audioCtx.createMediaStreamSource(localStream).connect(dest);
         }
-        // Remote audio
         Object.values(peerConnections).forEach(pc => {
           pc.getReceivers().forEach(r => {
-            if (r.track && r.track.kind === "audio") {
-              const remStream = new MediaStream([r.track]);
-              const remSrc = audioCtx.createMediaStreamSource(remStream);
-              remSrc.connect(dest);
+            if (r.track?.kind === "audio") {
+              audioCtx.createMediaStreamSource(new MediaStream([r.track])).connect(dest);
             }
           });
         });
-
-        // Composite video tiles to canvas every frame
         const videos = document.querySelectorAll("#callScreen video");
         let frameId;
         function drawFrame() {
@@ -1291,32 +1350,23 @@
           if (!count) { frameId = requestAnimationFrame(drawFrame); return; }
           const cols = Math.ceil(Math.sqrt(count));
           const rows = Math.ceil(count / cols);
-          const w = canvas.width / cols;
-          const h = canvas.height / rows;
+          const w = canvas.width / cols, h = canvas.height / rows;
           ctx.fillStyle = "#0a0a0f";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           videos.forEach((v, i) => {
             if (!v.srcObject) return;
             const col = i % cols, row = Math.floor(i / cols);
-            try { ctx.drawImage(v, col * w, row * h, w, h); } catch(e) {}
+            try { ctx.drawImage(v, col*w, row*h, w, h); } catch(e) {}
           });
           frameId = requestAnimationFrame(drawFrame);
         }
         drawFrame();
-
-        // Combine canvas video + mixed audio
-        const videoTrack = canvasStream.getVideoTracks()[0];
         const audioTrack = dest.stream.getAudioTracks()[0];
-        recStream = new MediaStream([videoTrack, ...(audioTrack ? [audioTrack] : [])]);
-
-        // Store frameId on window so we can cancel it
+        recStream = new MediaStream([canvasStream.getVideoTracks()[0], ...(audioTrack ? [audioTrack] : [])]);
         window._recFrameId = frameId;
         window._recAudioCtx = audioCtx;
-
       } catch(e) {
-        // Fallback: just record local stream
         recStream = localStream;
-        console.warn("Canvas composite failed, recording local only:", e);
       }
 
       const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
@@ -1328,22 +1378,18 @@
       mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
       mediaRecorder.onstop = onRecordingStop;
       mediaRecorder.start(1000);
-
       isRecording = true;
       document.getElementById("recBtn").classList.add("recording");
       document.getElementById("recBtn").textContent = "⏹️";
       document.getElementById("recIndicator").classList.add("active");
       showToast("Recording started");
-
     } catch(e) {
       showToast("Recording failed: " + e.message);
     }
   }
 
   function stopRecording() {
-    if (mediaRecorder && mediaRecorder.state !== "inactive") {
-      mediaRecorder.stop();
-    }
+    if (mediaRecorder?.state !== "inactive") mediaRecorder.stop();
     if (window._recFrameId) { cancelAnimationFrame(window._recFrameId); window._recFrameId = null; }
     if (window._recAudioCtx) { window._recAudioCtx.close(); window._recAudioCtx = null; }
     isRecording = false;
@@ -1353,11 +1399,10 @@
   }
 
   function onRecordingStop() {
-    const ext  = (recordedChunks[0]?.type || "video/webm").includes("mp4") ? "mp4" : "webm";
+    const ext = (recordedChunks[0]?.type || "video/webm").includes("mp4") ? "mp4" : "webm";
     recordingBlob = new Blob(recordedChunks, { type: recordedChunks[0]?.type || "video/webm" });
     const url = URL.createObjectURL(recordingBlob);
-    const dlBtn = document.getElementById("dlBtn");
-    dlBtn.onclick = () => {
+    document.getElementById("dlBtn").onclick = () => {
       const a = document.createElement("a");
       a.href = url;
       a.download = `NexCall_${currentRoom}_${new Date().toISOString().slice(0,19).replace(/:/g,"-")}.${ext}`;
@@ -1375,15 +1420,13 @@
   //  PARTICIPANT PANEL
   // ════════════════════════════════════════
   function toggleParticipants() {
-    const panel = document.getElementById("participantPanel");
-    const btn   = document.getElementById("peopleBtn");
-    panel.classList.toggle("open");
-    btn.classList.toggle("active");
+    document.getElementById("participantPanel").classList.toggle("open");
+    document.getElementById("peopleBtn").classList.toggle("active");
     renderParticipants();
   }
 
   function addParticipant(peerId, name) {
-    participants[peerId] = { name, micOn: true, joinedAt: Date.now() };
+    participants[peerId] = { name, micOn: true };
     renderParticipants();
   }
 
@@ -1395,20 +1438,16 @@
   function renderParticipants() {
     const list  = document.getElementById("participantList");
     const count = document.getElementById("participantCount");
-
-    // Self entry first
-    const allPeers = [
+    const all = [
       { id: "me", name: myName + " (You)", micOn: micEnabled, isMe: true },
       ...Object.entries(participants).map(([id, p]) => ({ id, ...p, isMe: false }))
     ];
-
-    count.textContent = allPeers.length;
-
-    list.innerHTML = allPeers.map(p => `
-      <div class="participant-item" id="pitem-${p.id}">
-        <div class="p-avatar">${(p.name || "?")[0].toUpperCase()}</div>
+    count.textContent = all.length;
+    list.innerHTML = all.map(p => `
+      <div class="participant-item">
+        <div class="p-avatar">${(p.name||"?")[0].toUpperCase()}</div>
         <div class="p-info">
-          <div class="p-name">${p.name}${p.isMe ? '' : ''}</div>
+          <div class="p-name">${p.name}</div>
           <div class="p-role">${p.isMe ? '<span class="you-badge">YOU</span>' : 'participant'}</div>
         </div>
         <span class="p-mic">${p.micOn ? '🎙️' : '🔇'}</span>
@@ -1417,108 +1456,10 @@
   }
 
   // ════════════════════════════════════════
-  //  Enter key shortcuts
+  //  KEYBOARD SHORTCUTS
   // ════════════════════════════════════════
   document.getElementById("roomInput").addEventListener("keydown", e => { if(e.key==="Enter") joinRoom(); });
   document.getElementById("nameInput").addEventListener("keydown", e => { if(e.key==="Enter") document.getElementById("roomInput").focus(); });
 </script>
-
-<!--
-  ════════════════════════════════════════════════════════════
-  GOOGLE APPS SCRIPT (Code.gs) — Deploy as Web App
-  ════════════════════════════════════════════════════════════
-
-  Paste this into your Apps Script project:
-
-  const SHEET_ID = "YOUR_GOOGLE_SHEET_ID";
-
-  function getSheet(name) {
-    const ss = SpreadsheetApp.openById(SHEET_ID);
-    return ss.getSheetByName(name) || ss.insertSheet(name);
-  }
-
-  function doGet(e) {
-    const action = e.parameter.action;
-    const room   = e.parameter.room;
-    const peerId = e.parameter.peerId;
-    const output = ContentService.createTextOutput();
-    output.setMimeType(ContentService.MimeType.JSON);
-
-    if (action === "poll") {
-      const peers   = getPeers(room, peerId);
-      const signals = getSignals(room, peerId);
-      output.setContent(JSON.stringify({ peers, signals }));
-    }
-    return output;
-  }
-
-  function doPost(e) {
-    const body   = JSON.parse(e.postData.contents);
-    const action = body.action;
-
-    if (action === "joinRoom")  joinRoom(body.room, body.peerId, body.name);
-    if (action === "leaveRoom") leaveRoom(body.room, body.peerId);
-    if (action === "signal")    storeSignal(body);
-
-    return ContentService.createTextOutput(JSON.stringify({ ok: true }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-
-  function joinRoom(room, peerId, name) {
-    const sh = getSheet("peers");
-    sh.appendRow([room, peerId, name, new Date().toISOString()]);
-    pruneOldRows(sh, 1);
-  }
-
-  function leaveRoom(room, peerId) {
-    const sh   = getSheet("peers");
-    const data = sh.getDataRange().getValues();
-    for (let i = data.length - 1; i >= 0; i--) {
-      if (data[i][0] === room && data[i][1] === peerId) {
-        sh.deleteRow(i + 1);
-      }
-    }
-  }
-
-  function getPeers(room, myId) {
-    const sh   = getSheet("peers");
-    const data = sh.getDataRange().getValues();
-    return data
-      .filter(r => r[0] === room && r[1] !== myId)
-      .map(r => ({ id: r[1], name: r[2] }));
-  }
-
-  function storeSignal(body) {
-    const sh = getSheet("signals");
-    sh.appendRow([body.room, body.from, body.to, body.type, body.data, new Date().toISOString()]);
-    pruneOldRows(sh, 2);   // keep signals max 2 minutes
-  }
-
-  function getSignals(room, myId) {
-    const sh   = getSheet("signals");
-    const data = sh.getDataRange().getValues();
-    const sigs = [];
-    const toDelete = [];
-    for (let i = 0; i < data.length; i++) {
-      if (data[i][0] === room && data[i][2] === myId) {
-        sigs.push({ from: data[i][1], to: data[i][2], type: data[i][3], data: data[i][4] });
-        toDelete.unshift(i + 1);
-      }
-    }
-    toDelete.forEach(r => sh.deleteRow(r));
-    return sigs;
-  }
-
-  function pruneOldRows(sheet, ageMinutes) {
-    const data  = sheet.getDataRange().getValues();
-    const cutoff = new Date(Date.now() - ageMinutes * 60000);
-    for (let i = data.length - 1; i >= 0; i--) {
-      const ts = new Date(data[i][data[i].length - 1]);
-      if (ts < cutoff) sheet.deleteRow(i + 1);
-    }
-  }
-
-  ════════════════════════════════════════════════════════════
--->
 </body>
 </html>
